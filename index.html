@@ -1,0 +1,249 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>ملازم المنار</title>
+  <style>
+    *{box-sizing:border-box;font-family:Tahoma,Arial,sans-serif}
+    body{margin:0;min-height:100vh;background:radial-gradient(circle at top,#155e63 0,#0f172a 42%,#07111f 100%);color:#fff}
+    .container{width:min(1250px,94%);margin:auto;padding:24px 0 45px}
+    .brand{text-align:center;margin-bottom:22px}
+    .logo-title{display:inline-block;padding:18px 45px;border-radius:0 0 28px 28px;background:rgba(255,255,255,.12);border:1px solid rgba(255,255,255,.25);box-shadow:0 12px 35px rgba(0,0,0,.25)}
+    .logo-title h1{margin:0;font-size:42px;letter-spacing:1px;font-family:"Diwani Letter","Aref Ruqaa","Traditional Arabic",Tahoma;color:white}
+    .logo-title p{margin:8px 0 0;color:#d9fff8;font-weight:bold}
+    .cards{display:grid;grid-template-columns:repeat(auto-fit,minmax(190px,1fr));gap:14px;margin:20px 0}
+    .card,.panel{background:rgba(255,255,255,.12);border:1px solid rgba(255,255,255,.2);border-radius:20px;backdrop-filter:blur(10px);box-shadow:0 18px 45px rgba(0,0,0,.22)}
+    .card{padding:18px}.card span{color:#cbd5e1}.card h2{margin:8px 0 0;color:#5eead4;font-size:28px}
+    .panel{padding:20px;margin-bottom:18px}.panel h3{margin:0 0 14px;font-size:22px}
+    .form-grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(180px,1fr));gap:12px;align-items:start}
+    input,select,textarea,button{width:100%;padding:13px;border-radius:12px;border:none;outline:none;font-size:14px}
+    input,select,textarea{background:#f8fafc;color:#0f172a} textarea{min-height:52px;resize:vertical}
+    button{cursor:pointer;background:linear-gradient(135deg,#14b8a6,#22c55e);color:white;font-weight:bold}
+    button:hover{filter:brightness(1.08)} .danger{background:#ef4444;padding:7px 12px}.export{background:linear-gradient(135deg,#2563eb,#06b6d4)}
+    .mini-list{display:flex;flex-wrap:wrap;gap:10px;margin-top:14px}
+    .designer-pill{display:flex;align-items:center;gap:8px;background:rgba(255,255,255,.18);padding:8px 10px;border-radius:999px;border:1px solid rgba(255,255,255,.22)}
+    .designer-pill button{width:auto;padding:5px 9px;font-size:12px;border-radius:999px;background:#ef4444}
+    .table-box{overflow:auto;border-radius:18px;background:white;color:#0f172a}
+    table{width:100%;border-collapse:collapse;min-width:1150px} th{background:#0f766e;color:white;padding:12px;font-size:13px}td{padding:12px;border-bottom:1px solid #e2e8f0;text-align:center;font-size:13px}
+    .paid{background:#dcfce7;color:#166534;padding:6px 10px;border-radius:999px;font-weight:bold}.remaining{background:#fee2e2;color:#991b1b;padding:6px 10px;border-radius:999px;font-weight:bold}.work{background:#fef9c3;color:#854d0e;padding:6px 10px;border-radius:999px;font-weight:bold}
+    footer{text-align:center;color:#cbd5e1;margin-top:22px;font-size:13px}
+  </style>
+</head>
+<body>
+  <main class="container">
+    <section class="brand">
+      <div class="logo-title">
+        <h1>ملازم المنار</h1>
+        <p>لطباعة وتصميم الملازم</p>
+      </div>
+    </section>
+
+    <section class="cards">
+      <div class="card"><span>عدد الملازم</span><h2 id="totalBooklets">0</h2></div>
+      <div class="card"><span>عدد المصممين</span><h2 id="totalDesigners">0</h2></div>
+      <div class="card"><span>إجمالي الصفحات</span><h2 id="totalPages">0</h2></div>
+      <div class="card"><span>إجمالي الحساب</span><h2 id="totalPrice">0 د.ع</h2></div>
+      <div class="card"><span>المتبقي الكلي</span><h2 id="totalRemaining">0 د.ع</h2></div>
+    </section>
+
+    <section class="panel">
+      <h3>إضافة مصمم جديد</h3>
+      <div class="form-grid">
+        <input id="designerName" type="text" placeholder="اسم المصمم" />
+        <input id="designerPhone" type="text" placeholder="رقم الهاتف / اختياري" />
+        <button type="button" onclick="addDesigner()">إضافة مصمم</button>
+      </div>
+      <div id="designersList" class="mini-list"></div>
+    </section>
+
+    <section class="panel">
+      <h3>إضافة ملزمة جديدة</h3>
+      <div class="form-grid">
+        <input id="teacherName" type="text" placeholder="اسم المدرس" />
+        <input id="subject" type="text" placeholder="المادة" />
+        <input id="bookletName" type="text" placeholder="اسم الملزمة / الفصل" />
+        <select id="designerSelect"><option value="">اختيار المصمم</option></select>
+        <input id="pages" type="number" placeholder="عدد الصفحات" />
+        <input id="pagePrice" type="number" placeholder="سعر الصفحة الواحدة" />
+        <input id="paid" type="number" placeholder="المدفوع" />
+        <input id="receiveDate" type="date" title="تاريخ الاستلام" />
+        <input id="deliveryDate" type="date" title="تاريخ التسليم" />
+        <select id="status">
+          <option value="قيد العمل">قيد العمل</option>
+          <option value="مكتمل">مكتمل</option>
+          <option value="مسلم">مسلم</option>
+          <option value="متوقف">متوقف</option>
+        </select>
+        <textarea id="notes" placeholder="ملاحظات"></textarea>
+        <button type="button" onclick="addBooklet()">إضافة الملزمة</button>
+        <button type="button" class="export" onclick="exportExcel()">تصدير Excel</button>
+      </div>
+    </section>
+
+    <section class="table-box">
+      <table>
+        <thead>
+          <tr>
+            <th>ت</th><th>اسم المدرس</th><th>المادة</th><th>الملزمة</th><th>المصمم</th><th>الصفحات</th>
+            <th>سعر الصفحة</th><th>السعر الكلي</th><th>المدفوع</th><th>المتبقي</th><th>الاستلام</th><th>التسليم</th><th>الحالة</th><th>ملاحظات</th><th>حذف</th>
+          </tr>
+        </thead>
+        <tbody id="bookletsTable"></tbody>
+      </table>
+    </section>
+
+    <footer>Almanar Booklets Design & Printing System</footer>
+  </main>
+
+  <script src="https://www.gstatic.com/firebasejs/10.7.1/firebase-app-compat.js"></script>
+  <script src="https://www.gstatic.com/firebasejs/10.7.1/firebase-database-compat.js"></script>
+  <script>
+    const firebaseConfig = {
+      apiKey: "AIzaSyCQVLwmg_Vha0cCcS8Le-k3bPp0Uk4iEgg",
+      authDomain: "almanar-be765.firebaseapp.com",
+      databaseURL: "https://almanar-be765-default-rtdb.firebaseio.com",
+      projectId: "almanar-be765",
+      storageBucket: "almanar-be765.firebasestorage.app",
+      messagingSenderId: "849755107277",
+      appId: "1:849755107277:web:e7c1ceff5598aae73a5e84"
+    };
+
+    firebase.initializeApp(firebaseConfig);
+    const db = firebase.database();
+    const designersRef = db.ref("designers");
+    const bookletsRef = db.ref("booklets");
+
+    let designers = [];
+    let booklets = [];
+
+    function $(id){return document.getElementById(id)}
+    function escapeHTML(v){return String(v ?? "").replace(/[&<>'"]/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;',"'":'&#39;','"':'&quot;'}[c]))}
+    function money(v){return Number(v||0).toLocaleString("en-US")+" د.ع"}
+    function designerName(id){const d=designers.find(x=>x.id===id); return d?d.name:"غير محدد"}
+
+    function renderDesigners(){
+      $("designerSelect").innerHTML = '<option value="">اختيار المصمم</option>';
+      designers.forEach(d => {
+        $("designerSelect").innerHTML += `<option value="${d.id}">${escapeHTML(d.name)}</option>`;
+      });
+
+      $("designersList").innerHTML = designers.length ? "" : '<span class="designer-pill">لا يوجد مصممين بعد</span>';
+      designers.forEach(d => {
+        $("designersList").innerHTML += `<span class="designer-pill">${escapeHTML(d.name)} ${d.phone ? "- " + escapeHTML(d.phone) : ""}<button type="button" onclick="deleteDesigner('${d.id}')">حذف</button></span>`;
+      });
+
+      $("totalDesigners").textContent = designers.length;
+      renderBooklets();
+    }
+
+    function renderBooklets(){
+      const body = $("bookletsTable");
+      body.innerHTML = "";
+      let totalPages=0,totalPrice=0,totalRemaining=0;
+
+      booklets.forEach((b,i)=>{
+        const pages=Number(b.pages||0), pp=Number(b.pagePrice||0), paid=Number(b.paid||0);
+        const total=pages*pp, rem=total-paid;
+        totalPages+=pages; totalPrice+=total; totalRemaining+=rem;
+        const cls = b.status==="مكتمل" || b.status==="مسلم" ? "paid" : (b.status==="متوقف" ? "remaining" : "work");
+        body.innerHTML += `<tr>
+          <td>${i+1}</td>
+          <td>${escapeHTML(b.teacherName)}</td>
+          <td>${escapeHTML(b.subject)}</td>
+          <td>${escapeHTML(b.bookletName)}</td>
+          <td>${escapeHTML(designerName(b.designerId))}</td>
+          <td>${pages}</td>
+          <td>${money(pp)}</td>
+          <td>${money(total)}</td>
+          <td>${money(paid)}</td>
+          <td><span class="${rem<=0?'paid':'remaining'}">${money(rem)}</span></td>
+          <td>${escapeHTML(b.receiveDate||"")}</td>
+          <td>${escapeHTML(b.deliveryDate||"")}</td>
+          <td><span class="${cls}">${escapeHTML(b.status||"قيد العمل")}</span></td>
+          <td>${escapeHTML(b.notes||"")}</td>
+          <td><button type="button" class="danger" onclick="deleteBooklet('${b.id}')">حذف</button></td>
+        </tr>`;
+      });
+
+      $("totalBooklets").textContent = booklets.length;
+      $("totalPages").textContent = totalPages;
+      $("totalPrice").textContent = money(totalPrice);
+      $("totalRemaining").textContent = money(totalRemaining);
+    }
+
+    designersRef.on("value", snap=>{
+      designers=[];
+      snap.forEach(child=>designers.push({id:child.key,...child.val()}));
+      renderDesigners();
+    });
+
+    bookletsRef.on("value", snap=>{
+      booklets=[];
+      snap.forEach(child=>booklets.push({id:child.key,...child.val()}));
+      renderBooklets();
+    });
+
+    function addDesigner(){
+      const name=$("designerName").value.trim();
+      const phone=$("designerPhone").value.trim();
+      if(!name){alert("اكتب اسم المصمم");return;}
+      designersRef.push({name,phone,createdAt:new Date().toISOString()})
+        .then(()=>{$("designerName").value="";$("designerPhone").value="";})
+        .catch(e=>alert("خطأ بإضافة المصمم: "+e.message));
+    }
+
+    function deleteDesigner(id){
+      if(confirm("هل تريد حذف المصمم؟")) designersRef.child(id).remove();
+    }
+
+    function addBooklet(){
+      const data = {
+        teacherName:$("teacherName").value.trim(),
+        subject:$("subject").value.trim(),
+        bookletName:$("bookletName").value.trim(),
+        designerId:$("designerSelect").value,
+        pages:Number($("pages").value),
+        pagePrice:Number($("pagePrice").value),
+        paid:Number($("paid").value||0),
+        receiveDate:$("receiveDate").value,
+        deliveryDate:$("deliveryDate").value,
+        status:$("status").value,
+        notes:$("notes").value.trim(),
+        createdAt:new Date().toISOString()
+      };
+
+      if(!data.teacherName){alert("اكتب اسم المدرس");return;}
+      if(!data.subject){alert("اكتب المادة");return;}
+      if(!data.bookletName){alert("اكتب اسم الملزمة");return;}
+      if(!data.designerId){alert("اختار المصمم");return;}
+      if(!data.pages || data.pages<=0){alert("اكتب عدد الصفحات");return;}
+      if(!data.pagePrice || data.pagePrice<=0){alert("اكتب سعر الصفحة");return;}
+
+      bookletsRef.push(data).then(()=>{
+        ["teacherName","subject","bookletName","pages","pagePrice","paid","receiveDate","deliveryDate","notes"].forEach(id=>$(id).value="");
+        $("designerSelect").value="";
+        $("status").value="قيد العمل";
+      }).catch(e=>alert("ما انحفظت الملزمة: "+e.message));
+    }
+
+    function deleteBooklet(id){
+      if(confirm("هل تريد حذف الملزمة؟")) bookletsRef.child(id).remove();
+    }
+
+    function exportExcel(){
+      let rows=[["ت","اسم المدرس","المادة","الملزمة","المصمم","الصفحات","سعر الصفحة","السعر الكلي","المدفوع","المتبقي","الاستلام","التسليم","الحالة","ملاحظات"]];
+      booklets.forEach((b,i)=>{
+        const total=Number(b.pages||0)*Number(b.pagePrice||0);
+        rows.push([i+1,b.teacherName,b.subject,b.bookletName,designerName(b.designerId),b.pages,b.pagePrice,total,b.paid,total-Number(b.paid||0),b.receiveDate,b.deliveryDate,b.status,b.notes]);
+      });
+      const csv="\ufeff"+rows.map(r=>r.map(x=>`"${String(x??"").replace(/"/g,'""')}"`).join(",")).join("\n");
+      const blob=new Blob([csv],{type:"text/csv;charset=utf-8"});
+      const a=document.createElement("a");
+      a.href=URL.createObjectURL(blob);
+      a.download="almanar-booklets.csv";
+      a.click();
+    }
+  </script>
+</body>
+</html>
